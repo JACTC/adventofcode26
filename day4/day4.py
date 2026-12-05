@@ -44,17 +44,22 @@ for i, line in enumerate(lines):
         total += 1
         continue
 
-    for i in range(1, len(diff_letters)**8):
+    for i in range(1, len(diff_letters)**10):
         guess = ""
         i = change_base(i, len(diff_letters)+1)
+        zeroes_on_right = False
+        if len(i) < len(diff_letters):
+            continue
         for h in range(0, len(i)):
+
             j = i[h]
             j = int(j)
             if j == 0:
+                zeroes_on_right = True
                 continue
             guess += diff_letters[j-1]
 
-        if guess == "":
+        if guess == "" or zeroes_on_right:
             continue
         if check_guess(line, guess):
             total += len(guess)
