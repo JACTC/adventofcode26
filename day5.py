@@ -1,26 +1,43 @@
 with open('day5/input.txt') as f:
-    lines = [f.readlines()]
+    lines = f.read().split()
 
-new_num=[]
-i=0
-final=0
 
-for button, num in enumerate(lines, 1):
-    while i<len(button):
-        match button(i):
-            case "-": rep(button(0), button(len-1))
-            case "o": octal()
-            case "b": bksp()
-            case "*": mul()
-            case "/": div()
+def make_button(line):
+    line = line.strip("[]")
 
-def rep(num, numrep):
-    final = final.replace(button(0),button(len-1))
-def bksp():
+    if "->" in line:
+        a, b = line.split("->")
+        return lambda final: int(str(final).replace(a, b) or 0)
 
-def div():
+    st, rest = line[0], line[1:]
 
-def mul():
+    match st:
+        case "o":
+            return lambda final: int(oct(final)[2:])
+        case "b":
+            return lambda final: int(str(final)[:-1] or 0)
+        case "*":
+            return lambda final: final * int(rest)
+        case "/":
+            return lambda final: final // int(rest)
+        case _:
+            if line.isdigit():
+                return lambda final: int(str(final) + line)
 
-def octal():
 
+buttons = [make_button(l) for l in lines]
+start = 0
+reach = {start}
+new_num = {start}
+
+for _ in range(3):
+    new = set()
+    for n in new_num:
+        for press in buttons:
+            m = press(n)
+            if m not in reach:
+                new.add(m)
+    reach |= new
+    new_num = new
+
+print(sum(reach))
